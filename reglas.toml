@@ -1,0 +1,38 @@
+# Reglas de Escudo. Cada regla: binario vigilado + regex sobre los argumentos
+# normalizados (minusculas, sin comillas ni ^, espacios simples, '-' inicial -> '/').
+modo = "simulacion"   # "simulacion" = solo registra y avisa; "bloqueo" = bloquea y mata
+
+# Procesos padre que nunca se matan
+lista_blanca = ["explorer.exe", "services.exe", "svchost.exe", "wininit.exe",
+                "winlogon.exe", "code.exe", "windowsterminal.exe", "hermes agent.exe"]
+
+[[regla]]
+nombre = "vss-borrar-sombras"
+binario = "vssadmin.exe"
+patron = '\bdelete\s+shadows\b'
+
+[[regla]]
+nombre = "vss-reducir-almacenamiento"
+binario = "vssadmin.exe"
+# tamano fijo pequeno (<1GB en MB/KB/B) o unbounded tras borrar; porcentajes se permiten
+patron = '\bresize\s+shadowstorage\b.*/maxsize=(unbounded|\d{1,3}(mb|kb|b)?)(\s|$)'
+
+[[regla]]
+nombre = "wmic-borrar-sombras"
+binario = "wmic.exe"
+patron = '\bshadowcopy\s+delete\b'
+
+[[regla]]
+nombre = "wbadmin-borrar-catalogo"
+binario = "wbadmin.exe"
+patron = '\bdelete\s+(catalog|systemstatebackup|backup)\b'
+
+[[regla]]
+nombre = "bcdedit-desactivar-recuperacion"
+binario = "bcdedit.exe"
+patron = '/set\b.*\b(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)\b'
+
+[[regla]]
+nombre = "diskshadow-borrar-sombras"
+binario = "diskshadow.exe"
+patron = '\bdelete\s+shadows\b'
