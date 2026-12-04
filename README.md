@@ -16,7 +16,7 @@ desactivar la recuperación de arranque y borrar el catálogo de backups.
 | 2. Lanzar el binario real saltando IFEO (+9 ms medidos, binario 1,4 MB) | ✅ |
 | 3. Matar la cadena de procesos padre (con lista blanca y control de PID reutilizado) | ✅ |
 | 4. Event Log (Application, origen Escudo, id 1000) + log TSV + aviso en pantalla | ✅ |
-| 5. `--instalar` / `--desinstalar` (claves IFEO) | ⏳ |
+| 5. `--instalar` / `--desinstalar` (IFEO, origen de eventos, respeta Debugger ajenos) | ✅ |
 | 6. Prueba en VM | ⏳ |
 
 ## Límites

@@ -1,6 +1,6 @@
 //! Escudo: Windows lo lanza via IFEO como `escudo.exe <binario> <args>`.
 use escudo::reglas::{Modo, Reglas, Veredicto};
-use escudo::{aviso, lanzar, linea, procesos};
+use escudo::{aviso, instalar, lanzar, linea, procesos};
 use std::process::exit;
 
 const REGLAS_POR_DEFECTO: &str = include_str!("../reglas.toml");
@@ -34,8 +34,20 @@ fn main() {
         eprintln!("uso: escudo.exe <binario> [args]   (normalmente lo invoca Windows via IFEO)");
         exit(2);
     }
-    let (bin, args) = linea::partir(original);
     let reglas = cargar_reglas();
+    let accion = match original.trim() {
+        "--instalar" => Some(instalar::instalar(&reglas.binarios(), REGLAS_POR_DEFECTO)),
+        "--desinstalar" => Some(instalar::desinstalar(&reglas.binarios())),
+        _ => None,
+    };
+    if let Some(r) = accion {
+        if let Err(e) = r {
+            eprintln!("escudo: {e}");
+            exit(1);
+        }
+        exit(0);
+    }
+    let (bin, args) = linea::partir(original);
     if let Veredicto::Bloquear { regla } = reglas.evaluar(bin, args) {
         eprintln!("escudo: regla '{regla}' coincide con: {original}");
         if reglas.modo == Modo::Simulacion {
