@@ -1,6 +1,6 @@
 //! Escudo: Windows lo lanza via IFEO como `escudo.exe <binario> <args>`.
 use escudo::reglas::{Modo, Reglas, Veredicto};
-use escudo::{lanzar, linea, procesos};
+use escudo::{aviso, lanzar, linea, procesos};
 use std::process::exit;
 
 const REGLAS_POR_DEFECTO: &str = include_str!("../reglas.toml");
@@ -38,11 +38,14 @@ fn main() {
     let reglas = cargar_reglas();
     if let Veredicto::Bloquear { regla } = reglas.evaluar(bin, args) {
         eprintln!("escudo: regla '{regla}' coincide con: {original}");
-        if reglas.modo == Modo::Bloqueo {
+        if reglas.modo == Modo::Simulacion {
+            aviso::notificar("simulacion", &regla, original, &[]);
+        } else {
             let cadena = procesos::cadena_padres();
             let refs: Vec<(u32, &str)> = cadena.iter().map(|(p, n)| (*p, n.as_str())).collect();
             let muertos = procesos::matar(&procesos::a_matar(&refs, &reglas.lista_blanca));
             eprintln!("escudo: bloqueado; procesos terminados: {muertos:?}");
+            aviso::notificar("bloqueo", &regla, original, &muertos);
             exit(1);
         }
     }

@@ -56,6 +56,8 @@ fn bloqueo_mata_al_padre_y_no_ejecuta_el_comando() {
             env!("CARGO_BIN_EXE_escudo")
         ))
         .env("ESCUDO_REGLAS", &toml)
+        .env("ESCUDO_LOG", dir.join("escudo.log"))
+        .env("ESCUDO_SIN_AVISO", "1")
         .output()
         .unwrap();
     let so = String::from_utf8_lossy(&out.stdout);
