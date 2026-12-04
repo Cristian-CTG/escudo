@@ -7,7 +7,7 @@ edition = "2024"
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.2.3"
-windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_Diagnostics_Debug", "Win32_System_Environment", "Win32_Security"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_Diagnostics_Debug", "Win32_System_Environment", "Win32_Security", "Win32_System_Diagnostics_ToolHelp"] }
 
 [profile.release]
 opt-level = "s"

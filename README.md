@@ -14,7 +14,7 @@ desactivar la recuperación de arranque y borrar el catálogo de backups.
 |---|---|
 | 1. Motor de reglas + tests con comandos reales de ransomware | ✅ |
 | 2. Lanzar el binario real saltando IFEO (+9 ms medidos, binario 1,4 MB) | ✅ |
-| 3. Matar la cadena de procesos padre (con lista blanca) | ⏳ |
+| 3. Matar la cadena de procesos padre (con lista blanca y control de PID reutilizado) | ✅ |
 | 4. Event Log + log + aviso | ⏳ |
 | 5. `--instalar` / `--desinstalar` (claves IFEO) | ⏳ |
 | 6. Prueba en VM | ⏳ |

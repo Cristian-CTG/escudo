@@ -1,16 +1,18 @@
 //! Escudo: Windows lo lanza via IFEO como `escudo.exe <binario> <args>`.
 use escudo::reglas::{Modo, Reglas, Veredicto};
-use escudo::{lanzar, linea};
+use escudo::{lanzar, linea, procesos};
 use std::process::exit;
 
 const REGLAS_POR_DEFECTO: &str = include_str!("../reglas.toml");
 const REGLAS_SISTEMA: &str = r"C:\ProgramData\Escudo\reglas.toml";
 
 fn cargar_reglas() -> Reglas {
-    if let Ok(s) = std::fs::read_to_string(REGLAS_SISTEMA) {
+    // ESCUDO_REGLAS: ruta alternativa (tests y pruebas en sandbox)
+    let ruta = std::env::var("ESCUDO_REGLAS").unwrap_or_else(|_| REGLAS_SISTEMA.into());
+    if let Ok(s) = std::fs::read_to_string(&ruta) {
         match Reglas::desde_toml(&s) {
             Ok(r) => return r,
-            Err(e) => eprintln!("escudo: {REGLAS_SISTEMA} invalido ({e}); uso reglas internas"),
+            Err(e) => eprintln!("escudo: {ruta} invalido ({e}); uso reglas internas"),
         }
     }
     Reglas::desde_toml(REGLAS_POR_DEFECTO).expect("reglas internas validas")
@@ -37,6 +39,10 @@ fn main() {
     if let Veredicto::Bloquear { regla } = reglas.evaluar(bin, args) {
         eprintln!("escudo: regla '{regla}' coincide con: {original}");
         if reglas.modo == Modo::Bloqueo {
+            let cadena = procesos::cadena_padres();
+            let refs: Vec<(u32, &str)> = cadena.iter().map(|(p, n)| (*p, n.as_str())).collect();
+            let muertos = procesos::matar(&procesos::a_matar(&refs, &reglas.lista_blanca));
+            eprintln!("escudo: bloqueado; procesos terminados: {muertos:?}");
             exit(1);
         }
     }
